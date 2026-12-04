@@ -14,6 +14,7 @@
      limitations under the License.
  */
 #include "opencvdriver.h"
+#include "log.h"
 
 #include <linux/v4l2-controls.h>
 
@@ -33,6 +34,12 @@ OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv:
 
 	// The V4L2 backend passes values unconverted to the camera controls
 	const bool v4l2 = (int)capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_V4L2;
+
+	// V4L2 queues 4 buffers by default and read() returns the oldest one: once processing falls behind
+	// the camera, every frame is several frame times old and t_capture (taken after read) lags the exposure.
+	// With one buffer, frames arriving during processing are dropped and read() returns the next fresh one.
+	if(v4l2 && !capture.set(cv::CAP_PROP_BUFFERSIZE, 1))
+		WARN("Could not set the V4L2 buffer count of " << config.path << " to 1; frames may be delayed by queued buffers.");
 
 	if(config.autoExposure()) {
 		if(!v4l2) {
