@@ -31,6 +31,11 @@ OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv:
 		capture.set(cv::CAP_PROP_FRAME_HEIGHT, config.height);
 	}
 
+	// When processing is slower than the camera, every queued buffer fills up and each read returns the oldest frame,
+	// so the detection lags by the whole queue. Fewer buffers make the camera drop frames instead of delaying them.
+	if(config.bufferCount > 0)
+		capture.set(cv::CAP_PROP_BUFFERSIZE, config.bufferCount);
+
 	// The V4L2 backend passes values unconverted to the camera controls
 	const bool v4l2 = (int)capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_V4L2;
 

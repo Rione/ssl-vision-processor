@@ -14,6 +14,10 @@ camera:
   gain: 16.0
   # 1.0 = gamma 補正なし。上げると明るくなるが黒が浮いてコントラストが下がる。
   gamma: 1.0
+  # ドライバが溜めておけるフレームの数。処理がカメラの fps (30) に追いつかないと、溜まった分だけ古いフレームを処理して
+  # 検出が遅れる (既定の 4 枚で約 190 ms)。2 なら処理の間に届いた 1 枚だけを溜めるので、fps を保ったまま古さを 1 フレーム以内に抑える。
+  # 1 は古さが最も小さいが、処理が 1 フレームより長いと次の次のフレームを待つので fps が半分 (15) になる。0 はドライバの既定。
+  buffer_count: 2
   # Uncomment if you have a Teledyne FLIR (Spinnaker) camera. Set the Spinnaker camera id of this instance.
   #id: 0
   # Uncomment if you have a Bluefox3 (mvIMPACT) camera. Set the mvIMPACT camera id of this instance.

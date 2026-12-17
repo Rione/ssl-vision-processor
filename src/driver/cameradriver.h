@@ -67,6 +67,8 @@ public:
 	double exposure;
 	double gain;
 	double gamma;
+	// Frames the driver may hold before they are read. 0 keeps the driver default.
+	int bufferCount;
 
 	WhiteBalanceType whiteBalanceType = WhiteBalanceType_Manual;
 	double whiteBalanceBlue;
