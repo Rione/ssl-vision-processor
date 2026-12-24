@@ -22,6 +22,12 @@ camera:
   #width: 0
   #height: 0
 
+  # Pixel format requested from the camera as four character code (OPENCV driver only).
+  # MJPG is needed for high resolutions on USB2 cameras. YUYV is uncompressed and avoids the JPEG decoding latency on USB3 cameras.
+  #pixel_format: MJPG
+  # Frame rate requested from the camera, 0 = driver default (OPENCV driver only).
+  #fps: 0
+
   # Camera exposure time in ms to adjust brightness. Higher values lead to more motion blur. Lower values lead to a darker image.
   # Camera frame rate will drop if set equal to or higher than the frame time (1 / fps_cam).
   # 0.0 = automatic exposure

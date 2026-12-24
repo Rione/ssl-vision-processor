@@ -73,6 +73,10 @@ public:
 	double gamma;
 	// Frames the driver may hold before they are read. 0 keeps the driver default.
 	int bufferCount;
+	// FourCC of the pixel format requested from the camera, e.g. MJPG or YUYV
+	std::string pixelFormat;
+	// 0 keeps the driver default.
+	double fps;
 
 	WhiteBalanceType whiteBalanceType = WhiteBalanceType_Manual;
 	double whiteBalanceBlue;

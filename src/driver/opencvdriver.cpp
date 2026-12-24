@@ -21,8 +21,10 @@
 OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv::CAP_ANY, {cv::CAP_PROP_HW_ACCELERATION, cv::VIDEO_ACCELERATION_ANY}), name(config.path) {
 	std::replace(name.begin(), name.end(), '/', '_');
 
-	// Use compressed data stream to unlock the highest resolution - framerate combination on USB2 cameras
-	capture.set(cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc('M', 'J', 'P', 'G'));
+	// The default is a compressed data stream to unlock the highest resolution - framerate combination on USB2 cameras.
+	// USB3 cameras can offer the same modes uncompressed, which avoids the slow JPEG decoding.
+	const std::string& fourcc = config.pixelFormat;
+	capture.set(cv::CAP_PROP_FOURCC, cv::VideoWriter::fourcc(fourcc[0], fourcc[1], fourcc[2], fourcc[3]));
 
 	if(config.autoResolution()) {
 		capture.set(cv::CAP_PROP_FRAME_WIDTH, INT_MAX);
@@ -32,6 +34,10 @@ OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv:
 		capture.set(cv::CAP_PROP_FRAME_HEIGHT, config.height);
 	}
 
+	// The available frame rates depend on pixel format and resolution
+	if(config.fps > 0.0)
+		capture.set(cv::CAP_PROP_FPS, config.fps);
+
 	// When processing is slower than the camera, every queued buffer fills up and each read returns the oldest frame,
 	// so the detection lags by the whole queue. Fewer buffers make the camera drop frames instead of delaying them.
 	if(config.bufferCount > 0)
@@ -39,6 +45,14 @@ OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv:
 
 	// The V4L2 backend passes values unconverted to the camera controls
 	const bool v4l2 = (int)capture.get(cv::CAP_PROP_BACKEND) == cv::CAP_V4L2;
+
+	if(v4l2) {
+		const int actual = (int)capture.get(cv::CAP_PROP_FOURCC);
+		const std::string actualFourcc {(char)(actual & 0xff), (char)((actual >> 8) & 0xff), (char)((actual >> 16) & 0xff), (char)((actual >> 24) & 0xff)};
+		LOG("Camera mode: " << capture.get(cv::CAP_PROP_FRAME_WIDTH) << "x" << capture.get(cv::CAP_PROP_FRAME_HEIGHT) << " " << actualFourcc << " " << capture.get(cv::CAP_PROP_FPS) << " fps");
+		if(actualFourcc != fourcc)
+			WARN("Camera does not support pixel_format " << fourcc);
+	}
 
 	if(config.autoExposure()) {
 		if(!v4l2) {

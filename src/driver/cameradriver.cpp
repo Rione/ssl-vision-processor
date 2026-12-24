@@ -51,6 +51,10 @@ CameraConfig::CameraConfig(const YAML::Node &cam) {
 	gain = cam["gain"].as<double>(0.0);
 	gamma = cam["gamma"].as<double>(1.0);
 	bufferCount = cam["buffer_count"].as<int>(0);
+	pixelFormat = cam["pixel_format"].as<std::string>("MJPG");
+	if(pixelFormat.size() != 4)
+		FATAL("Camera pixel_format needs to be a four character code: " << pixelFormat);
+	fps = cam["fps"].as<double>(0.0);
 
 	const YAML::Node wb = cam["white_balance"].IsDefined() ? cam["white_balance"] : YAML::Node();
 	if(wb.IsMap()) {

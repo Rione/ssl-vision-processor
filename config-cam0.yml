@@ -18,6 +18,11 @@ camera:
   # 検出が遅れる (既定の 4 枚で約 190 ms)。2 なら処理の間に届いた 1 枚だけを溜めるので、fps を保ったまま古さを 1 フレーム以内に抑える。
   # 1 は古さが最も小さいが、処理が 1 フレームより長いと次の次のフレームを待つので fps が半分 (15) になる。0 はドライバの既定。
   buffer_count: 2
+  # YUYV = 無圧縮 (USB3 接続が必要)。MJPG より JPEG 展開の分だけ速く、CPU の負荷も小さい (部室 PC で遅延 56 → 48 ms)。
+  pixel_format: YUYV
+  # 60 も選べるが、部室 PC では処理が追いつかず順番待ちが増えて 30 より遅くなる (約 53 ms)。
+  # この PC で graphicalClient を開くと GPU を取り合って遅延が約 80 ms に増えるので、表示は別の PC で行う。
+  fps: 30
   # Uncomment if you have a Teledyne FLIR (Spinnaker) camera. Set the Spinnaker camera id of this instance.
   #id: 0
   # Uncomment if you have a Bluefox3 (mvIMPACT) camera. Set the mvIMPACT camera id of this instance.
