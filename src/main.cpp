@@ -266,7 +266,7 @@ int main(int argc, char* argv[]) {
 		if(img == nullptr)
 			break;
 
-		double startTime = r.camera->getTime();
+		double startTime = r.camera->getCaptureTime();
 		double realStartTime = getRealTime(); // Just for realtime performance measurements
 
 		r.socket->geometryCheck();

@@ -44,6 +44,10 @@ public:
 
 	// Bound to the driver for reproducibility during testing with files.
 	virtual double getTime();
+
+	// Time at which the last image returned by readImage() was captured, in the same clock as getTime().
+	// Falls back to the current time for drivers without a usable capture timestamp.
+	virtual double getCaptureTime();
 };
 
 

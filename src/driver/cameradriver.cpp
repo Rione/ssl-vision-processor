@@ -34,6 +34,10 @@ double CameraDriver::getTime() {
 	return getRealTime();
 }
 
+double CameraDriver::getCaptureTime() {
+	return getTime();
+}
+
 
 CameraConfig::CameraConfig(const YAML::Node &cam) {
 	driverType = cam["driver"].as<std::string>("SPINNAKER");

@@ -15,6 +15,7 @@
  */
 #include "opencvdriver.h"
 
+#include <ctime>
 #include <linux/v4l2-controls.h>
 
 OpenCVDriver::OpenCVDriver(const CameraConfig& config): capture(config.path, cv::CAP_ANY, {cv::CAP_PROP_HW_ACCELERATION, cv::VIDEO_ACCELERATION_ANY}), name(config.path) {
@@ -105,4 +106,23 @@ double OpenCVDriver::getTime() {
 		return getRealTime();
 
 	return pos / capture.get(cv::CAP_PROP_FPS);
+}
+
+double OpenCVDriver::getCaptureTime() {
+	const double now = getTime();
+
+	if((int)capture.get(cv::CAP_PROP_BACKEND) != cv::CAP_V4L2)
+		return now;
+
+	// V4L2 stamps each buffer with CLOCK_MONOTONIC when the driver receives the start of the frame. Transfer, queueing
+	// and JPEG decoding happen after that, so convert the age of the buffer to the clock used by getTime().
+	timespec monotonic{};
+	clock_gettime(CLOCK_MONOTONIC, &monotonic);
+	const double age = (double)monotonic.tv_sec + (double)monotonic.tv_nsec / 1e9 - capture.get(cv::CAP_PROP_POS_MSEC) / 1000.0;
+
+	// Drivers using another clock or no timestamps at all result in implausible ages
+	if(age < 0.0 || age > 1.0)
+		return now;
+
+	return now - age;
 }
