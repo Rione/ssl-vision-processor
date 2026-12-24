@@ -31,6 +31,8 @@ public:
 
 	double getTime() override;
 
+	double getCaptureTime() override;
+
 private:
 	cv::VideoCapture capture;
 	std::shared_ptr<RawImage> image = nullptr;

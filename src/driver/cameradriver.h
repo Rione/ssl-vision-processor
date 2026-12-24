@@ -44,6 +44,10 @@ public:
 
 	// Bound to the driver for reproducibility during testing with files.
 	virtual double getTime();
+
+	// Time at which the last image returned by readImage() was captured, in the same clock as getTime().
+	// Falls back to the current time for drivers without a usable capture timestamp.
+	virtual double getCaptureTime();
 };
 
 
@@ -67,6 +71,12 @@ public:
 	double exposure;
 	double gain;
 	double gamma;
+	// Frames the driver may hold before they are read. 0 keeps the driver default.
+	int bufferCount;
+	// FourCC of the pixel format requested from the camera, e.g. MJPG or YUYV
+	std::string pixelFormat;
+	// 0 keeps the driver default.
+	double fps;
 
 	WhiteBalanceType whiteBalanceType = WhiteBalanceType_Manual;
 	double whiteBalanceBlue;
