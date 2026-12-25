@@ -74,7 +74,14 @@ Resources::Resources(const std::string& configPath) : fieldReference(), configPa
 		configMtime = (int64_t)st.st_mtim.tv_sec * 1000000000 + st.st_mtim.tv_nsec;
 
 	openCl = std::make_shared<OpenCL>();
-	camera = openCamera(CameraConfig(getOptional(config["camera"])));
+
+	CameraConfig camConfig(getOptional(config["camera"]));
+	camera = openCamera(camConfig);
+	camera->setResolution(camConfig.width, camConfig.height);
+	camera->setExposure(camConfig.exposure);
+	camera->setGain(camConfig.gain);
+	camera->setGamma(camConfig.gamma);
+	camera->setWhiteBalance(camConfig.whiteBalanceType, camConfig.whiteBalanceBlue, camConfig.whiteBalanceRed);
 
 	camId = config["cam_id"].as<int>(0);
 	if (camId < 0 || camId > 7) {
@@ -98,7 +105,7 @@ Resources::Resources(const std::string& configPath) : fieldReference(), configPa
 	cameraAmount = geometry["camera_amount"].as<int>(1);
 	cameraHeight = geometry["camera_height"].as<double>(0.0);
 	lineCorners = geometry["line_corners"].as<std::vector<Eigen::Vector2f>>(std::vector<Eigen::Vector2f>());
-	geometryRefinement = geometry["refinement"].as<bool>(true);
+	geometryRefinement = geometry["refinement"].as<bool>(false);
 	fieldLineThreshold = geometry["field_line_threshold"].as<int>(5);
 	minLineSegmentLength = geometry["min_line_segment_length"].as<double>(10.0);
 	maxLineSegmentOffset = geometry["max_line_segment_offset"].as<double>(10.0);
@@ -230,7 +237,7 @@ void Resources::reloadConfigIfChanged() {
 	try {
 		YAML::Node config = YAML::LoadFile(configPath);
 		applyTunables(config);
-		LOG("Reloaded tunables from " << configPath);
+		VP_LOG("Reloaded tunables from " << configPath);
 	} catch(const YAML::Exception& e) {
 		WARN("Config reload failed, keeping previous values: " << e.what());
 	}

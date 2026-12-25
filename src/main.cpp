@@ -21,6 +21,7 @@
 #include "CameraModel.h"
 #include "proto/vision/ssl_vision_geometry.pb.h"
 #include "proto/vision/ssl_vision_wrapper.pb.h"
+#include "config.h"
 #include "Resources.h"
 #include "calib/GeomModel.h"
 #include "pattern.h"
@@ -249,10 +250,12 @@ void sig_stop(int sig_num) {
 }
 
 int main(int argc, char* argv[]) {
+	init_config(argc > 1 ? argv[1] : "config.yml");
 	Resources r(argc > 1 ? argv[1] : "config.yml");
 	cl::Kernel blobList = r.openCl->compile(kernel_blobList_cl);
 
 	uint32_t frameId = 0;
+	double lastConfigSendTime = 0.0;
 	double lastDebugSaveTime = 0.0;
 	CLArray matchArray(sizeof(CLMatch) * r.maxBlobs);
 	CLArray counter(sizeof(cl_int)*3);
@@ -362,7 +365,7 @@ int main(int argc, char* argv[]) {
 
 #if BENCHMARK
 			detection->set_t_sent(startTime + processingTime);
-			LOG("time " << processingTime * 1000.0 << " ms " << matches.size() << " blobs " << detection->balls().size() << " balls " << (detection->robots_yellow_size() + detection->robots_blue_size()) << " bots");
+			VP_LOG("time " << processingTime * 1000.0 << " ms " << matches.size() << " blobs " << detection->balls().size() << " balls " << (detection->robots_yellow_size() + detection->robots_blue_size()) << " bots");
 			r.openCl->printRuntimes();
 #else
 			detection->set_t_sent(r.camera->getTime());
@@ -372,7 +375,7 @@ int main(int argc, char* argv[]) {
 			r.openCl->clearEvents();
 
 			if(processingTime > r.camera->expectedFrametime())
-				LOG("frame time overrun: " << processingTime * 1000.0 << " ms " << matches.size() << " blobs " << detection->balls().size() << " balls " << (detection->robots_yellow_size() + detection->robots_blue_size()) << " bots");
+				VP_LOG("frame time overrun: " << processingTime * 1000.0 << " ms " << matches.size() << " blobs " << detection->balls().size() << " balls " << (detection->robots_yellow_size() + detection->robots_blue_size()) << " bots");
 
 			if(r.rawFeed) {
 				r.streamQuad(channels);
@@ -417,11 +420,21 @@ int main(int argc, char* argv[]) {
 				r.snapshotWriter->offer(r.quad2rgba(channels), "img/" + std::to_string(r.camId) + ".raw.jpg");
 				lastDebugSaveTime = realStartTime;
 				if(frameId == 100)
-					LOG("Saved sample image");
+					VP_LOG("Saved sample image");
 			}
+		}
+
+		/* Send config once per second. */
+		if((realStartTime - lastConfigSendTime) > 1.0) {
+			SSL_WrapperPacket wrapper;
+			wrapper.set_source(SSL_SOURCE_VISION_PROCESSOR);
+			wrapper.mutable_config()->CopyFrom(config);
+			r.socket->send(wrapper);
+
+			lastConfigSendTime = realStartTime;
 		}
 	}
 
-	LOG("Stopping vision_processor");
+	VP_LOG("Stopping vision_processor");
 	return 0;
 }
