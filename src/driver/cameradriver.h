@@ -48,6 +48,24 @@ public:
 	// Time at which the last image returned by readImage() was captured, in the same clock as getTime().
 	// Falls back to the current time for drivers without a usable capture timestamp.
 	virtual double getCaptureTime();
+
+	virtual uint32_t getWidth() = 0;
+	virtual uint32_t getHeight() = 0;
+	virtual void setResolution(uint32_t width, uint32_t height) = 0;
+
+	virtual float getExposure() = 0;
+	virtual void setExposure(float exposure) = 0;
+
+	virtual float getGain() = 0;
+	virtual void setGain(float gain) = 0;
+
+	virtual float getGamma() = 0;
+	virtual void setGamma(float gamma) = 0;
+
+	virtual WhiteBalanceType getWhiteBalanceType() = 0;
+	virtual float getWhiteBalanceBlue() = 0;
+	virtual float getWhiteBalanceRed() = 0;
+	virtual void setWhiteBalance(WhiteBalanceType type, float blue, float red) = 0;
 };
 
 
@@ -64,7 +82,7 @@ public:
 	std::string driverType;
 
 	int hardwareId;
-	std::string path; // Used for OpenCV, with fallback to /dev/video{hardwareId}
+	std::string device; // Takes precedence over hardwareId. OpenCV: device or file path, with fallback to /dev/video{hardwareId}. Spinnaker: serial number
 
 	int width;
 	int height;

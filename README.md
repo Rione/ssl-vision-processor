@@ -54,12 +54,16 @@ Installation with PIP: `pip install protobuf pyyaml`
    - OpenCV
    - protobuf
    - yaml-cpp
+   - libdc1394 (optional, for FireWire cameras)
 
 3. Compile vision_processor:
 
     git submodule update --init --recursive
     cmake -B build .
     make -C build vision_processor
+
+   The same works inside `nix develop` (see `flake.nix`). A build directory belongs to the toolchain that configured
+   it: to switch between nix and the distro packages, delete `build` first, or CMake stops with an error.
 
 
 ## Setup
@@ -139,6 +143,18 @@ In `geometry[X].yml` set the corresponding flag under `optional_field_lines` to 
 ### Bottom half of frames looks smeared / blurred (H.264 network source)
 
 H.264 RTSP streams can silently produce corrupted frames on slower or throttled machines. Switch the source to MJPEG, or run on a machine with a real OpenCL GPU.
+
+### Spinnaker camera probe
+
+With Spinnaker available, the build also produces `build/spinnaker_probe`, a binary that creates a dump of a camera's
+settings (GenICam node maps) as JSON, including the pixel format the driver will select on that camera.
+It never changes camera settings. Stop the `vision_processor` using the camera first.
+
+    build/spinnaker_probe --list                    # connected cameras
+    build/spinnaker_probe --serial <S> -o cam.json  # dump one camera
+    build/spinnaker_probe --interfaces              # host NICs/USB controllers, e.g. GigE subnet issues
+
+Attach the output when reporting a camera model the driver handles badly.
 
 ### If nothing else helps
 
